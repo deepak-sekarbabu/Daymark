@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CircleAlert,
+  Cloud,
   Database,
   Download,
   FileJson,
@@ -17,6 +18,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { ConfirmDialog, Modal } from '../components/Modal';
+import CloudSyncPanel from '../components/CloudSyncPanel';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import { useApp } from '../state/AppContext';
@@ -386,6 +388,16 @@ export default function Settings() {
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.08fr)_minmax(340px,0.92fr)]">
         <div className="grid gap-5">
           <SettingsSection
+            id="cloud"
+            icon={Cloud}
+            color="#7CCBFF"
+            title="Cloud sync"
+            description="Optional. Sign in to keep goals, tasks, habits and money synced across your devices — Daymark still saves to this browser first and works offline."
+          >
+            <CloudSyncPanel />
+          </SettingsSection>
+
+          <SettingsSection
             id="profile"
             icon={UserRound}
             color="#FFD43B"
@@ -628,7 +640,7 @@ export default function Settings() {
             icon={Database}
             color="#FF8A75"
             title="Your data"
-            description="Everything lives in this browser’s local storage — no account, no server, no tracking."
+            description="Everything is saved in this browser first. Turn on Cloud sync to keep a copy in your own account."
           >
             <div className="rounded-2xl border-2 border-line bg-surface-2 p-4">
               <p className="text-sm font-extrabold">Currently stored on this device</p>
@@ -731,7 +743,8 @@ export default function Settings() {
             <div className="mt-4 flex items-center gap-2.5 rounded-2xl border-2 border-line bg-sun px-4 py-3 text-on-accent shadow-pop-sm">
               <HardDrive size={18} strokeWidth={2.5} className="flex-none" aria-hidden="true" />
               <p className="text-xs font-extrabold leading-snug">
-                Private by design: no sign-in, no analytics, no cloud. Just your browser and you.
+                Local-first and private by default: no analytics, no ads. Cloud sync only runs if
+                you sign in — everything else stays in this browser.
               </p>
             </div>
           </SettingsSection>

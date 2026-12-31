@@ -46,6 +46,10 @@ jobs:
         run: npm test
 
       - name: Build
+        env:
+          # Optional cloud sync config (Repository variables). Unset = local-only build.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
 
       - name: Configure Pages

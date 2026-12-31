@@ -130,6 +130,7 @@ export const STORAGE_KEYS = {
   theme: 'daymark:theme',
   sidebar: 'daymark:sidebar-collapsed',
   sampleDismissed: 'daymark:starter-dismissed',
+  sync: 'daymark:sync:v1',
 };
 
 export const LIMITS = {

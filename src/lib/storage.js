@@ -61,6 +61,38 @@ export function removePreference(key) {
   }
 }
 
+const SYNC_EPOCH = '1970-01-01T00:00:00.000Z';
+
+/** Last synced snapshot for one account: { userId, lastPulledAt, syncedAt, base }. */
+export function loadSyncMeta() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.sync);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || typeof parsed.userId !== 'string') return null;
+    if (!parsed.base || typeof parsed.base !== 'object') return null;
+    return {
+      userId: parsed.userId,
+      lastPulledAt: typeof parsed.lastPulledAt === 'string' ? parsed.lastPulledAt : SYNC_EPOCH,
+      syncedAt: typeof parsed.syncedAt === 'string' ? parsed.syncedAt : null,
+      base: parsed.base,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveSyncMeta(meta) {
+  if (typeof window === 'undefined') return false;
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.sync, JSON.stringify(meta));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function getInitialTheme() {
   const stored = readPreference(STORAGE_KEYS.theme);
   if (stored === 'light' || stored === 'dark') return stored;

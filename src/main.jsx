@@ -5,13 +5,16 @@ import '@fontsource-variable/bricolage-grotesque';
 import './index.css';
 import App from './App';
 import { AppProvider } from './state/AppContext';
+import { SyncProvider } from './state/SyncContext';
 
 registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AppProvider>
-      <App />
+      <SyncProvider>
+        <App />
+      </SyncProvider>
     </AppProvider>
   </StrictMode>,
 );
