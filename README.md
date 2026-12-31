@@ -106,7 +106,7 @@ Daymark works fully without an account. Signing in under **Settings → Cloud sy
 
 The publishable key is meant to ship in client code — security comes from the signed-in user's token plus the row-level security policy. Never put the `service_role` key or a secret key in the frontend or in any `VITE_*` variable.
 
-**Rotating the key:** when you replace the publishable key in Supabase, update `.env.local` and the repository variable (`gh variable set VITE_SUPABASE_PUBLISHABLE_KEY --body "<new key>"`), then push or run the workflow. No code changes are needed.
+**Rotating the key:** when you replace the publishable key in Supabase, update `.env.local` and the repository variable (`gh variable set VITE_SUPABASE_PUBLISHABLE_KEY --body "<new key>"`), then push or run the workflow. No code changes are needed. Full step-by-step checklist: [`docs/key-rotation.md`](docs/key-rotation.md).
 
 ### How sync behaves
 
