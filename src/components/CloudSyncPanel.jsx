@@ -27,6 +27,26 @@ function statusText(status, lastSyncedAt) {
   }
 }
 
+function ErrorAlert({ title, message, hint }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-2xl border-2 border-line bg-coral p-4 text-on-accent shadow-pop-sm"
+    >
+      <div className="flex items-start gap-2.5">
+        <CircleAlert size={18} strokeWidth={2.5} className="mt-0.5 flex-none" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="text-sm font-extrabold">{title}</p>
+          {message ? (
+            <p className="mt-0.5 break-words text-xs font-semibold opacity-90">{message}</p>
+          ) : null}
+          {hint ? <p className="mt-1 text-xs font-semibold opacity-90">{hint}</p> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CloudSyncPanel() {
   const {
     configured,
@@ -89,7 +109,15 @@ export default function CloudSyncPanel() {
 
   if (!email) {
     return (
-      <form onSubmit={handleSend} noValidate className="space-y-3">
+      <div className="space-y-4">
+        {error ? (
+          <ErrorAlert
+            title="Sign-in link didn’t work"
+            message={error}
+            hint="Request a new link below — each link works once and expires."
+          />
+        ) : null}
+        <form onSubmit={handleSend} noValidate className="space-y-3">
         <label htmlFor="cloud-email" className="field-label">
           Email address
         </label>
@@ -135,7 +163,8 @@ export default function CloudSyncPanel() {
             </p>
           </div>
         ) : null}
-      </form>
+        </form>
+      </div>
     );
   }
 
@@ -189,22 +218,12 @@ export default function CloudSyncPanel() {
         </div>
       </div>
 
-      {status === 'error' ? (
-        <div
-          role="alert"
-          className="rounded-2xl border-2 border-line bg-coral p-4 text-on-accent shadow-pop-sm"
-        >
-          <div className="flex items-start gap-2.5">
-            <CircleAlert size={18} strokeWidth={2.5} className="mt-0.5 flex-none" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="text-sm font-extrabold">Couldn’t sync with the cloud</p>
-              <p className="mt-0.5 break-words text-xs font-semibold opacity-90">{error}</p>
-              <p className="mt-1 text-xs font-semibold opacity-90">
-                Your data is safe on this device. Daymark retries automatically, or press Sync now.
-              </p>
-            </div>
-          </div>
-        </div>
+      {status === 'error' || error ? (
+        <ErrorAlert
+          title="Couldn’t sync with the cloud"
+          message={error}
+          hint="Your data is safe on this device. Daymark retries automatically, or press Sync now."
+        />
       ) : null}
 
       {pendingChoice ? (

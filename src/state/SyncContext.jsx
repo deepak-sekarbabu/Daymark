@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from './AppContext';
 import { DEFAULT_SETTINGS } from '../lib/constants';
-import { isCloudConfigured, supabase } from '../lib/supabase';
+import { authRedirectError, isCloudConfigured, supabase } from '../lib/supabase';
 import { fetchRowsSince, fetchWorkspaceSnapshot, pushChanges } from '../lib/cloudSync';
 import {
   SYNC_COLLECTIONS,
@@ -42,7 +42,7 @@ export function SyncProvider({ children }) {
   const { data, replaceData } = useApp();
   const [session, setSession] = useState(null);
   const [status, setStatus] = useState(isCloudConfigured ? 'loading' : 'unconfigured');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(authRedirectError);
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const [pendingChoice, setPendingChoice] = useState(null);
 
@@ -76,16 +76,18 @@ export function SyncProvider({ children }) {
       const next = result.session ?? null;
       sessionRef.current = next;
       setSession(next);
-      if (!next) setStatus('signed-out');
+      if (next) setError('');
+      else setStatus('signed-out');
     });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       const next = nextSession ?? null;
       sessionRef.current = next;
       setSession(next);
-      if (!next) {
-        updatePending(null);
+      if (next) {
         setError('');
+      } else {
+        updatePending(null);
         setStatus('signed-out');
       }
     });
@@ -301,6 +303,7 @@ export function SyncProvider({ children }) {
       return { ok: false, error: 'Enter a valid email address.' };
     }
     const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}`;
+    setError('');
     const { error: authError } = await supabase.auth.signInWithOtp({
       email: clean,
       options: { emailRedirectTo: redirectTo, shouldCreateUser: true },
