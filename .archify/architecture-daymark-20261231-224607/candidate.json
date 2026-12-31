@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Daymark local-first PWA architecture",
+    "locale": "en",
+    "output": "docs/architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/deepak-sekarbabu/Daymark",
+      "revision": "bbb3b8e65c366f1027284257bbd2f9e59c9d5dd3",
+      "link_mode": "web"
+    }
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Person",
+      "sublabel": "Browser or installed PWA",
+      "icon": "person",
+      "pos": [40, 260],
+      "size": [120, 70]
+    },
+    {
+      "id": "ghpages",
+      "type": "cloud",
+      "label": "GitHub Pages",
+      "sublabel": "Static PWA host /Daymark/",
+      "tag": "HTTPS",
+      "sources": [
+        { "path": ".github/workflows/deploy.yml", "line": 1, "end_line": 72, "label": "Pages deploy" }
+      ],
+      "pos": [255, 90],
+      "size": [160, 60]
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "React SPA",
+      "sublabel": "Pages + layout (Vite PWA)",
+      "sources": [
+        { "path": "src/main.jsx", "line": 1, "end_line": 20, "label": "App bootstrap" },
+        { "path": "src/App.jsx", "line": 1, "end_line": 45, "label": "Routes/shell" }
+      ],
+      "pos": [250, 260],
+      "size": [170, 70]
+    },
+    {
+      "id": "appstate",
+      "type": "frontend",
+      "label": "AppContext",
+      "sublabel": "Local CRUD reducer + state",
+      "sources": [
+        { "path": "src/state/AppContext.jsx", "line": 1, "end_line": 55, "label": "State provider" }
+      ],
+      "pos": [520, 260],
+      "size": [180, 70]
+    },
+    {
+      "id": "localstore",
+      "type": "database",
+      "label": "Browser localStorage",
+      "sublabel": "daymark:data:v1 workspace",
+      "sources": [
+        { "path": "src/lib/storage.js", "line": 1, "end_line": 40, "label": "Load/save" }
+      ],
+      "pos": [800, 260],
+      "size": [170, 70]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Supabase Auth",
+      "sublabel": "Email magic-link (OTP)",
+      "sources": [
+        { "path": "src/lib/supabase.js", "line": 1, "end_line": 30, "label": "Client config" }
+      ],
+      "pos": [250, 430],
+      "size": [170, 70]
+    },
+    {
+      "id": "syncengine",
+      "type": "frontend",
+      "label": "SyncContext",
+      "sublabel": "Diff / merge / push-pull",
+      "sources": [
+        { "path": "src/state/SyncContext.jsx", "line": 1, "end_line": 61, "label": "Sync provider" },
+        { "path": "src/lib/sync.js", "line": 1, "end_line": 40, "label": "Diff/merge" }
+      ],
+      "pos": [520, 430],
+      "size": [180, 70]
+    },
+    {
+      "id": "supabase",
+      "type": "database",
+      "label": "Supabase Postgres",
+      "sublabel": "public.daymark_records + RLS",
+      "sources": [
+        { "path": "src/lib/cloudSync.js", "line": 1, "end_line": 45, "label": "Cloud I/O" },
+        { "path": "supabase/migrations/20261231000000_daymark_sync.sql", "line": 1, "end_line": 44, "label": "Table/RLS" }
+      ],
+      "pos": [800, 430],
+      "size": [170, 70]
+    }
+  ],
+  "connections": [
+    { "id": "user-uses-spa", "from": "user", "to": "spa", "label": "uses", "variant": "emphasis" },
+    { "id": "pages-serves-spa", "from": "ghpages", "to": "spa", "label": "serves static build", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "id": "spa-dispatches-state", "from": "spa", "to": "appstate", "label": "render + dispatch" },
+    { "id": "state-persists-local", "from": "appstate", "to": "localstore", "label": "persist / hydrate JSON" },
+    { "id": "sync-reads-state", "from": "syncengine", "to": "appstate", "label": "read data / replaceData", "fromSide": "top", "toSide": "bottom" },
+    { "id": "sync-auth-session", "from": "syncengine", "to": "auth", "label": "magic-link session", "variant": "security" },
+    { "id": "sync-push-pull", "from": "syncengine", "to": "supabase", "label": "upsert / select rows" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Local-first", "items": ["AppContext is the source of truth", "Workspace saved to localStorage before sync"] },
+    { "dot": "emerald", "title": "Optional cloud sync", "items": ["SyncContext diffs local changes and pushes/pulls", "RLS scopes rows by auth.uid()"] },
+    { "dot": "amber", "title": "Delivery", "items": ["Vite build deployed to GitHub Pages by Actions", "PWA service worker caches the app shell"] }
+  ]
+}
+

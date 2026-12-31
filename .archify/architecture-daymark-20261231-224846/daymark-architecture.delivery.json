@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1c4dd1d4-18be-48ff-a4b7-14c350145860",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Projects\\Tracker\\.archify\\architecture-daymark-20261231-224846\\candidate.json",
+  "output": "C:\\Projects\\Tracker\\.archify\\architecture-daymark-20261231-224846\\daymark-architecture.html",
+  "specification": {
+    "sha256": "a5fdcb934d454e2c4da764d444e045c1b259d9a197032f013be9c60550df3778",
+    "bytes": 6757
+  },
+  "artifact": {
+    "sha256": "f957f462d5a2863993e8b26a7af45a936b6efd949d876a04d3e5b850fc240e46",
+    "bytes": 850046
+  }
+}

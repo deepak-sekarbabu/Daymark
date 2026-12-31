@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Daymark Application Architecture",
+    "locale": "en",
+    "output": ".archify/architecture-daymark-20261231-224846/daymark-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/deepak-sekarbabu/Daymark.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "bbb3b8e65c366f1027284257bbd2f9e59c9d5dd3"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [40, 40],
+    "cols": 5,
+    "gapX": 40,
+    "gapY": 40,
+    "cellW": 170,
+    "cellH": 100
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "Browser or installed PWA",
+      "icon": "person",
+      "pos": [40, 280],
+      "size": [130, 64],
+      "sources": [
+        { "path": "README.md", "line": 3, "end_line": 15, "label": "Application capabilities" }
+      ]
+    },
+    {
+      "id": "pwa",
+      "type": "frontend",
+      "label": "PWA Shell",
+      "sublabel": "Vite + Workbox service worker",
+      "pos": [220, 100],
+      "size": [160, 68],
+      "sources": [
+        { "path": "src/main.jsx", "line": 3, "end_line": 20, "label": "PWA registration and React root" },
+        { "path": "vite.config.js", "line": 13, "end_line": 60, "label": "Manifest and offline cache" }
+      ]
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "React Application",
+      "sublabel": "Navigation, pages and transitions",
+      "pos": [220, 280],
+      "size": [170, 68],
+      "sources": [
+        { "path": "src/App.jsx", "line": 7, "end_line": 21, "label": "Lazy-loaded feature pages" },
+        { "path": "src/App.jsx", "line": 35, "end_line": 55, "label": "Page state and app shell" }
+      ]
+    },
+    {
+      "id": "pages",
+      "type": "frontend",
+      "label": "Feature Pages",
+      "sublabel": "Today, Goals, Planner, Habits, Money, Settings",
+      "pos": [440, 280],
+      "size": [190, 68],
+      "sources": [
+        { "path": "src/App.jsx", "line": 7, "end_line": 21, "label": "Feature page imports" }
+      ]
+    },
+    {
+      "id": "app-state",
+      "type": "backend",
+      "label": "Local Workspace State",
+      "sublabel": "CRUD actions and data reducer",
+      "pos": [440, 440],
+      "size": [190, 68],
+      "sources": [
+        { "path": "src/state/AppContext.jsx", "line": 184, "end_line": 198, "label": "Local bootstrap and reducer" },
+        { "path": "src/state/AppContext.jsx", "line": 236, "end_line": 248, "label": "Persist changes and expose context" }
+      ]
+    },
+    {
+      "id": "local-storage",
+      "type": "database",
+      "label": "Browser Storage",
+      "sublabel": "localStorage workspace + preferences",
+      "pos": [440, 600],
+      "size": [190, 68],
+      "sources": [
+        { "path": "src/lib/storage.js", "line": 4, "end_line": 34, "label": "Workspace reads and writes" },
+        { "path": "src/lib/constants.js", "line": 101, "end_line": 109, "label": "Storage key names" }
+      ]
+    },
+    {
+      "id": "sync",
+      "type": "backend",
+      "label": "Cloud Sync Coordinator",
+      "sublabel": "First-sync choice, diff, pull and schedule",
+      "pos": [760, 440],
+      "size": [190, 68],
+      "sources": [
+        { "path": "src/state/SyncContext.jsx", "line": 70, "end_line": 128, "label": "Auth session lifecycle" },
+        { "path": "src/state/SyncContext.jsx", "line": 213, "end_line": 245, "label": "Sync triggers" },
+        { "path": "src/state/SyncContext.jsx", "line": 247, "end_line": 362, "label": "First sync and sign-in" }
+      ]
+    },
+    {
+      "id": "supabase-auth",
+      "type": "security",
+      "label": "Supabase Auth",
+      "sublabel": "Email magic links",
+      "pos": [720, 280],
+      "size": [170, 68],
+      "sources": [
+        { "path": "src/lib/supabase.js", "line": 1, "end_line": 26, "label": "Optional Supabase client" },
+        { "path": "src/state/SyncContext.jsx", "line": 300, "end_line": 362, "label": "Magic-link auth and sign-out" }
+      ]
+    },
+    {
+      "id": "supabase-db",
+      "type": "database",
+      "label": "Supabase",
+      "sublabel": "daymark_records + row-level security",
+      "pos": [720, 600],
+      "size": [190, 68],
+      "sources": [
+        { "path": "src/lib/cloudSync.js", "line": 46, "end_line": 64, "label": "Cloud fetch operations" },
+        { "path": "src/lib/cloudSync.js", "line": 66, "end_line": 105, "label": "Cloud upsert and tombstones" },
+        { "path": "supabase/migrations/20261231000000_daymark_sync.sql", "line": 4, "end_line": 44, "label": "Table and RLS policy" }
+      ]
+    }
+  ],
+  "connections": [
+    { "id": "user-to-app", "from": "user", "to": "app", "label": "navigate and edit", "variant": "emphasis" },
+    { "id": "app-to-pages", "from": "app", "to": "pages", "label": "render active feature" },
+    { "id": "pages-to-state", "from": "pages", "to": "app-state", "label": "CRUD actions", "fromSide": "bottom", "toSide": "top" },
+    { "id": "state-to-storage", "from": "app-state", "to": "local-storage", "label": "save / restore", "fromSide": "bottom", "toSide": "top", "variant": "emphasis" },
+    { "id": "state-to-sync", "from": "app-state", "to": "sync", "label": "debounced changes", "variant": "dashed" },
+    { "id": "sync-to-auth", "from": "sync", "to": "supabase-auth", "label": "session and magic link", "fromSide": "top", "toSide": "bottom", "variant": "security" },
+    { "id": "sync-to-cloud", "from": "sync", "to": "supabase-db", "label": "diff, pull, merge and tombstones", "fromSide": "bottom", "toSide": "top", "variant": "dashed" },
+    { "id": "pwa-to-app", "from": "pwa", "to": "app", "label": "boot offline-capable app", "fromSide": "bottom", "toSide": "top" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Local-first runtime",
+      "items": [
+        "The browser starts React and saves the workspace to localStorage before optional sync",
+        "Feature pages are lazy-loaded and remain usable offline after PWA caching"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Optional cloud sync",
+      "items": [
+        "Supabase auth is only active when build variables configure a project",
+        "Sync pushes diffs, pulls timestamped changes, and remembers deletions as tombstones"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Deployment",
+      "items": [
+        "GitHub Actions tests and builds the static application",
+        "GitHub Pages serves the PWA at a repository or custom-domain base path"
+      ]
+    }
+  ]
+}

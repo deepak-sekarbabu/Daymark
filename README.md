@@ -1,196 +1,228 @@
-# Daymark — 2027 Goals, Planner, Habits & Money
+# Daymark
 
-**Make 2027 leave a mark.** Daymark is a bright, offline-ready PWA for planning a year: goals with milestones, a daily and weekly planner, habit check-ins with streaks and a heatmap, and an income/expense tracker with charts. Everything is saved in your browser first, so it works offline; an optional Supabase account adds cloud sync across devices.
+**Make 2027 leave a mark.** Daymark is a local-first Progressive Web App for planning a year: goals with milestones, a daily/weekly planner, habit tracking, and expense logging. Data is saved in the browser first (offline-capable); optional Supabase cloud sync keeps a workspace in sync across devices.
 
-Built with Vite, React 19, Tailwind CSS v4, Framer Motion, Recharts, Lucide icons, and `vite-plugin-pwa`. The production build is a static site that deploys directly to GitHub Pages.
+- **Live app:** https://deepak-sekarbabu.github.io/Daymark/
+- **Architecture diagram:** [Daymark runtime architecture](docs/architecture.html) (standalone HTML; also deployed at `/architecture.html` on the live site)
+
+## Table of contents
+
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Cloud sync (optional)](#cloud-sync-optional)
+- [Deployment (GitHub Pages)](#deployment-github-pages)
+- [Data, backups, and privacy](#data-backups-and-privacy)
+- [Scripts](#scripts)
+- [Project structure](#project-structure)
+- [Testing](#testing)
+- [Limitations](#limitations)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Features
 
-- **Today dashboard** — greeting, today's tasks, habit check-ins, next goal, and a money snapshot at a glance.
-- **Goals** — create, edit, and delete goals with category, target date, notes, and milestones. Progress bars animate as milestones are completed; filters cover active/complete and category.
-- **Planner** — day view and week view, quick-add tasks, priorities (high/medium/low), optional time, completion toggle, edit/delete, and a one-week day switcher. Add tasks straight from Today too.
-- **Habits** — daily check-ins (with one-tap check-in for today), current and best streaks, weekly strip, monthly completion stats, and a month heatmap for one habit or all habits. Check-ins trigger a small confetti burst.
-- **Money** — income and expense transactions with categories, notes, dates, month navigation, income/expense filters, monthly totals, savings rate, a category doughnut chart, and a six-month cash-flow chart.
-- **Settings** — optional display name, selectable currency (default INR ₹; also USD, EUR, GBP, AED, SGD, AUD, CAD, JPY — formatting only, no conversion), light/dark appearance, starter-data controls, and backup tools.
-- **Backup & restore** — export a timestamped `.json` backup; import validates the file first, shows what is inside versus what is on the device, and lets you **merge** or **replace**. Invalid files explain what is wrong and never touch your data.
-- **Cloud sync (optional)** — sign in with an email link (Supabase) to keep the workspace synced across browsers and devices. Local-first: the app works offline and saves locally first; sync runs in the background. See [Cloud sync](#cloud-sync-optional-supabase).
-- **PWA** — installable, works offline after the first load, updates automatically on reload, and respects `prefers-reduced-motion`.
-- **Responsive** — mobile bottom navigation, a collapsible sidebar from the tablet breakpoint up, and a mobile top bar for quick theme/settings access.
+- **Today dashboard** — greeting, today's tasks, habit check-ins, next goal, and a money snapshot.
+- **Goals** — goals with category, target date, notes, milestones, progress, and filters (active/complete/category).
+- **Planner** — day and week views, quick-add tasks, priorities, optional time, completion toggle, edit/delete, and a one-week day switcher.
+- **Habits** — daily check-ins, current/best streaks, weekly strip, monthly stats, and a month heatmap (one habit or all habits).
+- **Money** — income/expense transactions with categories, notes, dates, month navigation, totals, savings rate, category chart, and six-month cash-flow chart.
+- **Settings** — display name, currency (INR default; USD/EUR/GBP/AED/SGD/AUD/CAD/JPY display formatting), light/dark theme, starter data, backup/restore, and cloud sync.
+- **Backup & restore** — export a timestamped JSON backup; import validates before applying and supports **merge** or **replace**.
+- **Cloud sync (optional)** — email magic-link sign-in via Supabase; local-first with background sync and last-writer-wins per record.
+- **PWA** — installable, offline after first load, auto-updates on reload, and respects `prefers-reduced-motion`.
+- **Responsive** — mobile bottom navigation and collapsible sidebar on larger screens.
 
-First launch loads a small, clearly labelled sample workspace so the app isn't empty. Dismiss it, clear it in **Settings → Your data**, or load it again at any time.
+First launch loads a small, clearly labelled sample workspace. Clear or reload it from **Settings → Your data**.
 
-## Run locally
+## Tech stack
 
-Requirements: **Node.js 20.19+** (Node 22 LTS recommended) and npm.
+| Area | Choice |
+|---|---|
+| UI | React 19, Vite 8 |
+| Styling | Tailwind CSS v4, custom CSS tokens |
+| Motion/charts/icons | Framer Motion, Recharts, Lucide React |
+| PWA | `vite-plugin-pwa` (Workbox) |
+| Data | Browser `localStorage` (`daymark:data:v1`) |
+| Optional sync | Supabase (`@supabase/supabase-js`, Auth + Postgres + RLS) |
+| Tests | Vitest |
+| Hosting | GitHub Pages (static build via GitHub Actions) |
+
+## Architecture
+
+The app is a static SPA: React UI → `AppContext` reducer → `localStorage`. When configured, `SyncContext` signs in with Supabase Auth (email OTP) and diffs/pushes/pulls rows in `public.daymark_records` (RLS-scoped).
+
+- Diagram (source): [docs/architecture.html](docs/architecture.html)
+- Live copy: https://deepak-sekarbabu.github.io/Daymark/architecture.html
+
+Key runtime pieces:
+
+- `AppContext` is the local source of truth and persists the validated workspace to `localStorage`.
+- `SyncContext` owns auth session state, first-sync choice, and background sync (diff, merge, push, pull).
+- `supabase/migrations/20261231000000_daymark_sync.sql` defines the cloud table, `updated_at` trigger, RLS policy, and grants.
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20.19+ (Node 22 LTS recommended)
+- npm
+
+### Install and run
 
 ```bash
 npm install
-npm run dev        # start Vite at http://localhost:5173
-npm test           # run the Vitest suite once
-npm run build      # production build into dist/
-npm run preview    # serve dist/ at http://localhost:4173
-npm run icons      # regenerate PWA icons + favicon from scripts/generate-icons.mjs
+npm run dev        # http://localhost:5173
 ```
 
-On PowerShell, run commands one per line or separate them with `;` (not `&&`).
+```bash
+npm test           # Vitest (single run)
+npm run build      # production build into dist/
+npm run preview    # serve dist/ at http://localhost:4173
+```
 
-The service worker and PWA install prompt only exist in a production build (`npm run build` + `npm run preview`); `npm run dev` runs without a service worker.
+On PowerShell, run commands one per line (or use `;`, not `&&`).
 
-For cloud sync locally, copy `.env.example` to `.env.local` and fill in your Supabase project URL and publishable key (see [Cloud sync](#cloud-sync-optional-supabase)). Without `.env.local` the app still runs, with cloud sync shown as not configured.
+The service worker/install prompt is only active in a production build (`npm run build` + `npm run preview`).
 
-## Deploy to GitHub Pages
+## Configuration
 
-The repository includes `.github/workflows/deploy.yml`, which tests, builds, and publishes `dist/` using GitHub Pages' official Actions. It computes the correct Vite base path for you:
+Copy `.env.example` to `.env.local` for local cloud-sync builds:
 
-- `<owner>.github.io` repository → base `/`
-- any other repository name → base `/<repo>/`
-- repository variable `VITE_BASE_PATH` → overrides both (use `/` for a custom domain)
+```env
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
+```
 
-Steps:
+Notes:
+- Vite exposes only `VITE_*` variables to client code.
+- The Supabase publishable key is designed for client use; Row Level Security protects data.
+- Never put a `service_role` or secret key in frontend code or any `VITE_*` variable.
+- Without these vars the app still runs; Cloud sync shows as not configured.
 
-1. Create an empty repository on GitHub (for example `daymark` or `tracker`). Do not initialize it with a README.
-2. From this folder, push the project to the `main` branch:
+## Cloud sync (optional)
 
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Build Daymark"
-   git remote add origin https://github.com/<owner>/<repo>.git
-   git push -u origin main
-   ```
+Daymark works fully without an account. Cloud sync is opt-in from **Settings → Cloud sync**.
 
-3. In the repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
-4. The push triggers the **Deploy to GitHub Pages** workflow. When it finishes, the site is at `https://<owner>.github.io/<repo>/` (or `https://<owner>.github.io/` for a user site). Later pushes to `main` redeploy automatically; you can also run the workflow manually from the **Actions** tab.
+### 1. Create the Supabase schema
 
-### Base path and custom domains
+In Supabase Dashboard → **SQL Editor → New query**, run [`supabase/migrations/20261231000000_daymark_sync.sql`](supabase/migrations/20261231000000_daymark_sync.sql).
 
-- Nothing else is needed for a normal project repository; the workflow derives the base path from the repository name.
-- To deploy to a **custom domain**, set the repository variable `VITE_BASE_PATH` to `/` (**Settings → Secrets and variables → Actions → Variables**) and configure the domain under **Settings → Pages**.
-- To test a subpath build locally, set the env var before building:
+This creates `public.daymark_records`, an `updated_at` trigger, RLS (`auth.uid() = user_id`) for authenticated users, and revokes anon access.
 
-  ```powershell
-  $env:VITE_BASE_PATH='/tracker/'; npm run build
-  ```
+### 2. Configure Auth URLs
 
-  ```bash
-  VITE_BASE_PATH=/tracker/ npm run build
-  ```
+In Supabase Dashboard → **Authentication → URL Configuration**:
 
-  Use the exact case of the repository name in the path. No project config change is needed — the value is read at build time only.
-- If Pages shows a 404 or a blank page after deploying, confirm **Settings → Pages → Source** is **GitHub Actions** and that the workflow's build job passed. A repository rename changes the base path, so redeploy after renaming.
+- **Site URL:** `https://<owner>.github.io/<repo>/` (this repo: `https://deepak-sekarbabu.github.io/Daymark/`)
+- **Redirect URLs:** add `https://<owner>.github.io/<repo>/**`, `http://localhost:5173/**`, and `http://localhost:4173/**`
 
-### Install as an app
+Without this, magic-link emails redirect to the default localhost URL and sign-in fails.
 
-After the first successful load over HTTPS (GitHub Pages provides HTTPS), install Daymark from the browser:
+### 3. Configure keys
 
-- **Chrome / Edge on desktop or Android:** install icon in the address bar, or menu → *Install Daymark* / *Add to Home screen*.
-- **Safari on iPhone / iPad:** Share → *Add to Home Screen*.
+From **Project Settings → API** copy the Project URL and Publishable key:
 
-The installed app opens standalone and works offline. When a new version is deployed, it activates in the background and open pages reload once automatically.
+- local: `.env.local` (gitignored)
+- GitHub Pages build: repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (**Settings → Secrets and variables → Actions → Variables**)
 
-## Cloud sync (optional, Supabase)
+The deploy workflow passes those variables to `npm run build`. If they are missing, the build still succeeds and cloud sync is shown as not configured.
 
-Daymark works fully without an account. Signing in under **Settings → Cloud sync** keeps a copy of your workspace in a Supabase project and syncs changes between devices.
+**Key rotation:** see [docs/key-rotation.md](docs/key-rotation.md).
 
-### One-time Supabase setup
+### Sync behavior
 
-1. **Create the table** — in the Supabase Dashboard open **SQL Editor → New query**, paste the contents of `supabase/migrations/20261231000000_daymark_sync.sql`, and click **Run**. That creates `public.daymark_records`, a trigger that stamps `updated_at` with server time, and row-level security so signed-in users can only read and write their own rows.
-2. **Allow the app URLs** — open **Authentication → URL Configuration**:
-   - **Site URL:** `https://<owner>.github.io/<repo>/` (for this repo: `https://deepak-sekarbabu.github.io/Daymark/`)
-   - **Redirect URLs:** add `https://<owner>.github.io/<repo>/**`, `http://localhost:5173/**`, and `http://localhost:4173/**` (the last one is for `npm run preview`).
+- Sign-in uses an email one-time link (no password). The same flow creates the account if needed.
+- First sync on an empty account uploads local data.
+- New device on an existing account: if local data is only starter data, cloud copy is adopted; if local data is real, user chooses **Use cloud copy** or **Merge into cloud**.
+- Local edits sync after a short debounce (~1.5s); remote changes are pulled on visibility, reconnect, interval (60s), and manual **Sync now**.
+- Offline edits are kept locally and synced when online.
+- Deletions sync as tombstones (`deleted_at`) so other devices remove them.
+- Sign-out clears the Supabase session but keeps local data on the device.
 
-   Without these, clicking the emailed sign-in link lands on the wrong page instead of returning to Daymark.
-3. **Configure the keys** — **Project Settings → API** has the Project URL and the Publishable key. Put them in:
-   - `.env.local` for local builds (copy `.env.example`; `.env.local` is gitignored), and
-   - the repository variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the Pages build (**Settings → Secrets and variables → Actions → Variables**). The workflow passes them to `npm run build`. If they are missing, the build still succeeds and the Cloud sync card says it is not configured.
+## Deployment (GitHub Pages)
 
-The publishable key is meant to ship in client code — security comes from the signed-in user's token plus the row-level security policy. Never put the `service_role` key or a secret key in the frontend or in any `VITE_*` variable.
+The workflow at [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs tests, builds, and deploys `dist/` to GitHub Pages.
 
-**Rotating the key:** when you replace the publishable key in Supabase, update `.env.local` and the repository variable (`gh variable set VITE_SUPABASE_PUBLISHABLE_KEY --body "<new key>"`), then push or run the workflow. No code changes are needed. Full step-by-step checklist: [`docs/key-rotation.md`](docs/key-rotation.md).
+1. Push this repo to GitHub (default branch `main`).
+2. In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
+3. Push to `main` (or run the workflow manually) to deploy.
 
-### How sync behaves
+Base path handling:
+- `<owner>.github.io` repo → `/`
+- project repo → `/<repo>/` (auto-detected)
+- custom domain / override → set repository variable `VITE_BASE_PATH` to `/`
 
-- Sign in with an email one-time link (no password). The link signs you in, and creates the account if it is new.
-- **First device on an empty account:** what's on the device uploads automatically.
-- **New device on an account that already has data:** if the device only has sample data it loads the cloud copy automatically. If it has real local data, Cloud sync asks you to **Use cloud copy** (replace this device) or **Merge into cloud** (cloud wins on matching IDs; records that exist only on the device are added; records deleted in the cloud stay deleted).
-- After that, each change uploads shortly after it happens (about 1.5 s). Changes from other devices arrive when you return to the tab, when the network comes back, every minute while the tab is visible, or when you press **Sync now**.
-- Everything still saves to this browser first. With no connection the app works as before and syncs when you're back online. If the cloud is unreachable or not set up yet, the Cloud sync card shows the error and your local data is untouched.
-- Deletions sync too: the row stays as a small tombstone so other devices learn about it.
-- Signing out stops syncing and leaves local data on the device. Signing back in to the same account resumes; a different account starts the first-sync flow again.
-- Sync state lives in `localStorage` under `daymark:sync:v1` (`base` snapshot, `lastPulledAt`, `syncedAt`, account id).
+Manual subpath build test:
 
-## Your data and backups
+```powershell
+$env:VITE_BASE_PATH='/Daymark/'; npm run build
+```
 
-- Workspace data lives in this browser's `localStorage` (key `daymark:data:v1`); the theme and sidebar preference are small local preferences too. When you are signed in to Cloud sync, a copy is also stored in your Supabase project; nothing else is sent anywhere.
-- Because storage is per browser and per site address, clearing site data, switching browsers/devices, or deploying under a different URL means starting from an empty workspace unless you have a backup.
-- Use **Settings → Export backup** before clearing browser data or moving devices. The download is named `daymark-backup-YYYYMMDD-HHMM.json`.
-- **Import backup** accepts Daymark backups up to 5 MB. It validates the whole file (structure, IDs, categories, dates, amounts, milestones, check-ins) and shows a preview with counts for both the device and the backup. Errors are listed with a total count; nothing changes if any problem is found.
-- **Merge** keeps local records, adds new IDs from the backup, updates matching IDs with the backup's version, and keeps your local name/currency. **Replace everything** asks for confirmation and then swaps the whole workspace, including profile and currency, for the backup.
-- Backup shape:
+## Data, backups, and privacy
 
-  ```json
-  {
-    "app": "daymark",
-    "format": "daymark-backup",
-    "version": 1,
-    "exportedAt": "2027-01-15T09:30:00.000Z",
-    "data": {
-      "settings": { "name": "Asha", "currency": "INR" },
-      "goals": [],
-      "tasks": [],
-      "habits": [],
-      "transactions": []
-    }
-  }
-  ```
-
-  Forgiving imports: a raw workspace object (`goals`, `tasks`, `habits`, `transactions`, with optional `settings` and `version: 1`) is accepted without the wrapper and flagged as an un-timestamped backup; missing optional fields receive safe defaults, text is trimmed, and check-ins are de-duplicated and sorted.
-
-Keep backup files private — they contain everything in your workspace.
+- Workspace data is stored in browser `localStorage` key `daymark:data:v1`; theme/sidebar are small local preferences.
+- With cloud sync enabled, a copy is stored in your Supabase project (`daymark_records`) scoped by your user id.
+- No analytics/ads are built in.
+- Export backups before clearing browser data or moving devices. Exports are named `daymark-backup-YYYYMMDD-HHMM.json`.
+- Import accepts Daymark JSON backups up to 5 MB, validates structure/IDs/dates/amounts, shows a preview, and then merges or replaces. Invalid files do not mutate data.
+- Backups contain your workspace — keep them private.
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the Vite dev server with HMR (no PWA service worker). |
-| `npm run build` | Production build into `dist/` with the service worker and precache manifest. |
-| `npm run preview` | Serve the built `dist/` locally. |
-| `npm test` | Run the Vitest test suite (91 tests across 6 files). |
-| `npm run test:watch` | Run tests in watch mode while developing. |
-| `npm run icons` | Regenerate `public/favicon.svg` and PNG PWA icons using `sharp`. |
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Vite dev server (HMR, no service worker). |
+| `npm run build` | Production build to `dist/` with service worker/precache. |
+| `npm run preview` | Serve `dist/` locally. |
+| `npm test` | Run Vitest once. |
+| `npm run test:watch` | Run Vitest in watch mode. |
+| `npm run icons` | Regenerate favicon/PWA icons (`scripts/generate-icons.mjs`, uses `sharp`). |
 
 ## Project structure
 
-```
-.github/workflows/deploy.yml   GitHub Pages CI (test → build → deploy)
-.env.example                   Placeholder env vars for local cloud sync config
-supabase/migrations/           SQL migration for the cloud sync table + RLS
-docs/superpowers/specs/        Design notes (cloud sync)
-public/                        PWA icons, favicon, robots.txt
-scripts/generate-icons.mjs     Icon generator (sharp)
+```text
+.github/workflows/deploy.yml   GitHub Pages CI/CD (test + build + deploy)
+docs/                          Architecture diagram and operational docs
+public/                        Static assets (icons, favicon, robots)
+scripts/                       Icon generation
 src/
-  App.jsx                      Lazy-loaded pages, animated page transitions, error boundary
-  main.jsx                     React root, service-worker registration, state providers
-  index.css                    Tailwind v4 theme, paper/highlighter design system, a11y styles
-  components/                  Layout shell, Modal, TaskRow, ProgressBar, CloudSyncPanel, etc.
-  pages/                       Today, Goals, Planner, Habits, Expenses (Money), Settings
-  state/AppContext.jsx         Local source of truth: CRUD, theme, backup, sample data, toasts
-  state/SyncContext.jsx        Auth session, sync scheduling, first-sync choice, sync status
-  lib/                         Dates, currency/format, schema validation, backup/merge, analytics,
-                               seed data, localStorage wrapper, constants, sync diff/merge logic,
-                               Supabase client + cloud queries, and *.test.js files
-index.html                     Theme boot script, meta tags, PWA links
-vite.config.js                 React, Tailwind, VitePWA (manifest + Workbox), Vitest config
+  components/                  UI building blocks (layout, modal, sync panel, etc.)
+  lib/                         Dates, format, schema, backup, storage, sync, Supabase I/O
+  pages/                       Today, Goals, Planner, Habits, Expenses, Settings
+  state/                       AppContext (local state) and SyncContext (auth/sync)
+  App.jsx                      Route/shell composition
+  main.jsx                     Bootstrap + providers + SW registration
+  index.css                    Theme/design tokens and base styles
+supabase/migrations/           SQL migration for cloud sync table + RLS
 ```
 
-Key libraries: `react` 19, `vite` 8, `tailwindcss` 4, `framer-motion`, `recharts`, `lucide-react`, `vite-plugin-pwa` 2 (Workbox 7), `@supabase/supabase-js` 2 (optional cloud sync), `@fontsource-variable/bricolage-grotesque` (self-hosted font), and `vitest` for tests. Icons are generated locally; the UI loads no CDN assets.
+## Testing
 
-## Notes and limits
+```bash
+npm test
+```
 
-- **Local-first, optional sync:** without signing in, data lives only in this browser — use Export/Import to move it. With Cloud sync on, records merge one record at a time (a goal, task, habit or transaction) with last-writer-wins: if two devices edit the same record offline, the later upload wins, and check-ins edited on two devices at once resolve at habit level. Sync is not realtime — other devices see changes on their next sync trigger. Deletions are remembered as tombstones and are not purged (negligible size for personal use). Syncing requires a network connection to your Supabase project (TLS); local use never does.
-- **Multiple tabs:** each tab saves to the same browser storage, and sync reloads the freshest stored copy before pushing, so tabs converge — but avoid editing the same record in two tabs at once.
-- **Currency is display-only:** changing the currency relabels amounts (₹, $, €, etc.) without converting them, and only the active currency's formatting is used.
-- **Dates are local:** "today" comes from the device clock and refreshes at midnight or when the tab regains focus. Backup timestamps are ISO-8601 UTC.
-- **Starter data:** sample records use `seed-*` IDs and are meant for exploring. Clear them in **Settings → Your data** before entering real numbers.
-- **Browser storage:** private/incognito windows and browsers with storage blocked may not persist data; the app shows an error instead of silently failing. Export backups regularly.
-- **PWA install:** install prompts and service-worker behaviour vary by browser (Chromium and Safari iOS support installation; Firefox desktop does not show an install prompt). HTTPS is required on a real domain.
+The test suite covers core utilities (dates/format/schema/backup/storage/analytics) and sync merge/diff logic (`src/lib/sync.test.js`).
+
+## Limitations
+
+- **Local-first storage:** without cloud sync, data is per-browser/per-origin. Clearing site data or changing origin loses local data unless backed up.
+- **Sync conflict model:** last-writer-wins per record; simultaneous edits to the same record on two offline devices resolve to the later upload. Sync is not realtime.
+- **Currency:** display-only formatting (no FX conversion).
+- **Clock:** "today" uses the device clock; backup timestamps are UTC ISO-8601.
+- **Storage constraints:** private/incognito or blocked storage may prevent persistence.
+- **Browser support:** install prompt behavior varies (Chromium/Safari install flows supported; Firefox desktop does not show an install prompt).
+
+## Contributing
+
+1. Fork/branch from `main`.
+2. Keep changes small and run `npm test` and `npm run build`.
+3. For sync changes, verify both local-only mode (no env vars) and configured mode.
+4. Open a PR with a clear description and screenshots for UI changes.
+
+## License
+
+No `LICENSE` file is currently included in this repository. Add one before external redistribution if you intend to grant reuse rights.

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Projects\\Tracker\\.archify\\architecture-daymark-20261231-224607\\candidate.json",
+    "sha256": "84d5db28750faf6acafe0b4cd8ae3dabbf5e67362ef67923e7c5258166dc779c",
+    "bytes": 4477
+  },
+  "artifact": {
+    "path": "C:\\Projects\\Tracker\\docs\\architecture.html",
+    "sha256": "8d4829372f11fc35ac329172d33b3767a978a3f2c1722f45ba358db1ffab491d",
+    "bytes": 845605
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Projects\\Tracker\\docs\\architecture.finalize.json",
+    "summaryReceipt": "C:\\Projects\\Tracker\\docs\\architecture.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Projects\\Tracker\\docs\\architecture.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.5.0",
+    "severity": "normal",
+    "summary": "Ships Macro-Grid & Workflow craft, zero-dep MCP server, browser core, PR Artifacts V1, one-screen Viewer with direct HTML save, and Node Inspector.",
+    "checkedAt": "2026-12-31T17:17:30.961Z",
+    "source": "network",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.5.0. A newer release is available. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.5.0. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:beaf5f36a6d929fcc8bde223c71ead1480236e4d7345e633d905bf366fa7d1cc"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8803,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "state-persists-local",
+            "from": "appstate",
+            "to": "localstore",
+            "label": "persist / hydrate JSON",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 3,
+          "stretch": 1.227
+        },
+        {
+          "relationship": {
+            "id": "sync-push-pull",
+            "from": "syncengine",
+            "to": "supabase",
+            "label": "upsert / select rows",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 3,
+          "stretch": 1.227
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "appstate → localstore needs 3 bends: move node appstate or localstore so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "syncengine → supabase needs 3 bends: move node syncengine or supabase so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}
