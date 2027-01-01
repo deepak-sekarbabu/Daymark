@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { STORAGE_KEYS } from '../lib/constants';
 import { mergeData } from '../lib/backup';
-import { toggleCheckin } from '../lib/analytics';
+import { toggleCheckin } from '../lib/calculations';
 import { todayISO } from '../lib/dates';
 import { createEmptyData, createSeedData } from '../lib/seed';
 import {

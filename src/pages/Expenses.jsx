@@ -35,7 +35,7 @@ import {
   categoryBreakdown,
   monthTransactions,
   monthlySummary,
-} from '../lib/analytics';
+} from '../lib/calculations';
 import {
   COLORS,
   getCurrency,

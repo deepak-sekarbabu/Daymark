@@ -24,7 +24,7 @@ import {
   heatmapCells,
   toggleCheckin,
   weeklyHabitCount,
-} from '../lib/analytics';
+} from '../lib/calculations';
 import {
   COLORS,
   COLOR_KEYS,

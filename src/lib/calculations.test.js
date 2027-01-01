@@ -11,7 +11,7 @@ import {
   monthlySummary,
   toggleCheckin,
   weeklyHabitCount,
-} from './analytics';
+} from './calculations';
 
 const TODAY = '2027-01-15';
 

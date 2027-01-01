@@ -18,7 +18,7 @@ import ProgressBar from '../components/ProgressBar';
 import Select from '../components/Select';
 import SpringCheck from '../components/SpringCheck';
 import { useApp } from '../state/AppContext';
-import { goalProgress } from '../lib/analytics';
+import { goalProgress } from '../lib/calculations';
 import {
   COLORS,
   GOAL_CATEGORIES,
