@@ -9,6 +9,7 @@ import {
   saveStoredData,
   writePreference,
 } from './storage';
+import { loadSyncMeta, saveSyncMeta } from './syncMetadata';
 
 function installWindow({ initial = {}, failSetItem = null } = {}) {
   const map = new Map(Object.entries(initial));
@@ -130,5 +131,61 @@ describe('preferences', () => {
 
     installWindow({ initial: { [STORAGE_KEYS.theme]: 'sepia' } });
     expect(getInitialTheme()).toBe('light');
+  });
+});
+
+describe('sync metadata', () => {
+  const meta = {
+    userId: 'user-1',
+    lastPulledAt: '2027-01-01T10:00:00.000Z',
+    syncedAt: '2027-01-01T10:05:00.000Z',
+    base: {
+      settings: { name: 'Asha', currency: 'INR' },
+      goals: [],
+      tasks: [],
+      habits: [],
+      transactions: [],
+    },
+  };
+
+  it('saves and reloads the account checkpoint', () => {
+    const { map } = installWindow();
+
+    expect(loadSyncMeta()).toBeNull();
+    expect(saveSyncMeta(meta)).toBe(true);
+    expect(JSON.parse(map.get(STORAGE_KEYS.sync))).toEqual(meta);
+    expect(loadSyncMeta()).toEqual(meta);
+  });
+
+  it('treats corrupt or incomplete checkpoints as missing', () => {
+    installWindow({ initial: { [STORAGE_KEYS.sync]: '{not json' } });
+    expect(loadSyncMeta()).toBeNull();
+
+    installWindow({
+      initial: { [STORAGE_KEYS.sync]: JSON.stringify({ userId: 'user-1' }) },
+    });
+    expect(loadSyncMeta()).toBeNull();
+  });
+
+  it('normalizes missing checkpoint timestamps', () => {
+    installWindow({
+      initial: {
+        [STORAGE_KEYS.sync]: JSON.stringify({
+          userId: 'user-1',
+          base: meta.base,
+        }),
+      },
+    });
+
+    expect(loadSyncMeta()).toEqual({
+      ...meta,
+      lastPulledAt: '1970-01-01T00:00:00.000Z',
+      syncedAt: null,
+    });
+  });
+
+  it('reports checkpoint write failure', () => {
+    installWindow({ failSetItem: new Error('blocked') });
+    expect(saveSyncMeta(meta)).toBe(false);
   });
 });

@@ -155,8 +155,9 @@ grant select, insert, update, delete on public.daymark_records to authenticated;
   - `pushChanges(client, userId, diff, nowIso)` — upserts live rows with `user_id`, `collection`,
     `id`, `data`, `deleted_at: null`; upserts tombstones with `data: null`, `deleted_at: nowIso`
     and the settings record when changed. `onConflict: 'user_id,collection,id'`.
-- `src/lib/storage.js` — add `loadSyncMeta()` / `saveSyncMeta(meta)` / `clearSyncMeta()` for
-  `daymark:sync:v1` = `{userId, lastPulledAt, syncedAt, base}`. Bad/corrupt JSON → `null`.
+- `src/lib/syncMetadata.js` — `loadSyncMeta()` / `saveSyncMeta(meta)` for `daymark:sync:v1` =
+  `{userId, lastPulledAt, syncedAt, base}`. Missing or corrupt JSON → `null`; failed writes are
+  surfaced to the sync coordinator.
 - `src/state/SyncContext.jsx` — `SyncProvider` (mounted inside `AppProvider` in `main.jsx`) using
   `useApp()` for `data` + `replaceData`. Owns session, status, error, first-sync choice, and the
   scheduling. Exposes `useSync()`.

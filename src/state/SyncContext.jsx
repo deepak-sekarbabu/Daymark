@@ -12,7 +12,8 @@ import { useApp } from './AppContext';
 import { authRedirectError, isCloudConfigured, supabase } from '../lib/supabase';
 import { fetchRowsSince, fetchWorkspaceSnapshot, pushChanges } from '../lib/cloudSync';
 import { createSyncCoordinator } from '../lib/syncCoordinator';
-import { loadStoredData, loadSyncMeta, saveSyncMeta } from '../lib/storage';
+import { loadStoredData } from '../lib/storage';
+import { loadSyncMeta, saveSyncMeta } from '../lib/syncMetadata';
 import { stableStringify } from '../lib/sync';
 
 const SyncContext = createContext(null);
