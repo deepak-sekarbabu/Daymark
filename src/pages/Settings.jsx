@@ -15,6 +15,7 @@ import {
   Sun,
   Trash2,
   Upload,
+  X,
   UserRound,
 } from 'lucide-react';
 import { ConfirmDialog, Modal } from '../components/Modal';
@@ -216,13 +217,7 @@ function ImportPreviewModal({
           </div>
         )}
 
-        {confirmReplace ? (
-          <div className="flex justify-end">
-            <button type="button" className="btn btn-sm" onClick={() => setConfirmReplace(false)}>
-              Back to import options
-            </button>
-          </div>
-        ) : null}
+
       </div>
     </Modal>
   );
@@ -573,7 +568,7 @@ export default function Settings() {
                     onClick={() => setImportError(null)}
                     aria-label="Dismiss import error"
                   >
-                    <Trash2 size={15} strokeWidth={2.4} aria-hidden="true" />
+                    <X size={15} strokeWidth={2.4} aria-hidden="true" />
                   </button>
                 </div>
                 <ul className="mt-3 max-h-52 space-y-1.5 overflow-y-auto rounded-xl border-2 border-line bg-surface p-3 text-xs font-semibold leading-relaxed text-ink">
@@ -587,7 +582,7 @@ export default function Settings() {
                   ))}
                   {errorMore > 0 ? (
                     <li className="pl-5 font-bold text-soft">
-                      …and {errorMore} more problem{errorMore === 1 ? '' : 's'}.
+                      and {errorMore} more problem{errorMore === 1 ? '' : 's'}.
                     </li>
                   ) : null}
                 </ul>

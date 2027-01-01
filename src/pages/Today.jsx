@@ -284,7 +284,7 @@ export default function Today({ onNavigate }) {
                   className="input"
                   placeholder="Add a task for today…"
                   value={quickTitle}
-                  maxLength={160}
+                  maxLength={140}
                   autoComplete="off"
                   aria-invalid={Boolean(quickError)}
                   aria-describedby={quickError ? 'quick-task-error' : undefined}
@@ -309,16 +309,30 @@ export default function Today({ onNavigate }) {
 
           {todaysTasks.length ? (
             <ul className="divide-y divide-line-soft">
-              {todaysTasks.map((task) => (
-                <li key={task.id}>
-                  <TaskRow task={task} onToggle={(item) => toggleTask(item.id)} />
-                </li>
-              ))}
+              <AnimatePresence initial={false}>
+                {todaysTasks.map((task) => (
+                  <motion.li
+                    key={task.id}
+                    layout="position"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                    transition={{
+                      opacity: { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] },
+                      y: { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] },
+                      x: { duration: 0.14, ease: [0.2, 0.8, 0.2, 1] },
+                      layout: { type: 'spring', stiffness: 500, damping: 38 },
+                    }}
+                  >
+                    <TaskRow task={task} onToggle={(item) => toggleTask(item.id)} />
+                  </motion.li>
+                ))}
+              </AnimatePresence>
             </ul>
           ) : (
             <EmptyState
               icon={ListChecks}
-              title="Nothing on today’s list"
+              title="Nothing on today's list"
               description="Type one small task above and press Add. You can schedule the rest of the week in the planner."
               tone="sky"
             />
