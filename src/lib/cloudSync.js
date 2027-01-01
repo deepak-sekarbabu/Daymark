@@ -43,10 +43,10 @@ export function workspaceFromRows(rows) {
   return { data, tombstonedIds, maxUpdatedAt: maxUpdatedAt(rows) };
 }
 
-export async function fetchAllRows(client) {
+export async function fetchWorkspaceSnapshot(client) {
   const { data, error } = await client.from(TABLE).select(COLUMNS);
   if (error) throw failure(error, 'Could not read your cloud data.');
-  return data ?? [];
+  return workspaceFromRows(data ?? []);
 }
 
 export async function fetchRowsSince(client, sinceIso) {
@@ -57,10 +57,6 @@ export async function fetchRowsSince(client, sinceIso) {
     .order('updated_at', { ascending: true });
   if (error) throw failure(error, 'Could not read cloud changes.');
   return data ?? [];
-}
-
-export async function fetchWorkspaceSnapshot(client) {
-  return workspaceFromRows(await fetchAllRows(client));
 }
 
 export async function pushChanges(client, userId, diff, nowIso) {
